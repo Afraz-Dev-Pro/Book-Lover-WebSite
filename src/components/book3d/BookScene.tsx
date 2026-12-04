@@ -77,8 +77,7 @@ function Model({opening,closing,onOpenComplete,onCloseComplete,hovered}:{opening
 
 export function BookScene({opening,closing,onOpen,onOpenComplete,onCloseComplete}:Props) {
   const [hovered,setHovered]=useState(false)
-  const [open,setOpen]=useState(false)
-  const startOpening=()=>{if(open)return;setOpen(true);onOpen()}
+  const startOpening=()=>onOpen()
   const scene=<Canvas camera={{position:[4.5,3.15,7],fov:34}} shadows dpr={[1,1.7]} frameloop="always" onPointerMissed={()=>{}}>
     <color attach="background" args={['#090514']}/><ambientLight intensity={.48}/><directionalLight position={[-4,7,5]} intensity={3.2} color="#ffe2b0" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/><directionalLight position={[4,3,-4]} intensity={2.3} color="#a976ec"/><pointLight position={[0,-2,4]} intensity={1.1} color="#d9b774"/>
     <Float speed={.8} rotationIntensity={0} floatIntensity={0}><Model opening={opening} closing={closing} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} hovered={hovered}/></Float>
