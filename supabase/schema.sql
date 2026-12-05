@@ -123,6 +123,19 @@ create table if not exists public.user_preferences (
   sound_enabled boolean not null default true
 );
 
+-- Lightweight public endpoint used by the scheduled Supabase keep-alive workflow.
+create or replace function public.keep_alive_ping()
+returns jsonb
+language sql
+immutable
+parallel safe
+as $$
+  select jsonb_build_object('status', 'ok');
+$$;
+
+revoke all on function public.keep_alive_ping() from public;
+grant execute on function public.keep_alive_ping() to anon;
+
 create index if not exists stories_user_updated_idx on public.stories(user_id, updated_at desc);
 create index if not exists chapters_story_order_idx on public.chapters(user_id, story_id, order_index);
 create index if not exists characters_story_idx on public.characters(user_id, story_id);
