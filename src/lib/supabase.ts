@@ -51,6 +51,16 @@ export async function saveStory(draft: StoryDraft, userId: string): Promise<Stor
   return data as Story
 }
 
+export async function setStoryWordCount(storyId: string, userId: string, wordCount: number): Promise<void> {
+  if (isDemoUser(userId)) {
+    const stories = readDemoStories().map(story => story.id === storyId && story.user_id === userId ? { ...story, word_count: wordCount, updated_at: new Date().toISOString() } : story)
+    saveDemoStories(stories)
+    return
+  }
+  const { error } = await supabase!.from('stories').update({ word_count: wordCount, updated_at: new Date().toISOString() }).eq('id', storyId).eq('user_id', userId)
+  if (error) throw error
+}
+
 export async function createStory(userId: string): Promise<Story> {
   return saveStory({ user_id: userId, title: 'Untitled Story', synopsis: '', genre: '', status: 'Brainstorming', folder_group: 'Main Drafts', cover_url: null, cover_gradient: 'linear-gradient(145deg, #59337f, #211531)', word_count: 0 }, userId)
 }
@@ -65,7 +75,10 @@ export async function deleteStory(storyId: string, userId: string): Promise<void
 }
 
 export async function getStoryStats(storyId: string, userId: string): Promise<StoryStats> {
-  if (isDemoUser(userId)) return { chapters: 0, characters: 0 }
+  if (isDemoUser(userId)) {
+    const countRows=(key:string)=>{try{const value:unknown=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter((row):row is {story_id?:string;user_id?:string}=>typeof row==='object'&&row!==null&&'story_id'in row&&'user_id'in row).filter(row=>row.story_id===storyId&&row.user_id===userId).length:0}catch{return 0}}
+    return { chapters: countRows('sv-demo-chapters'), characters: countRows('sv-demo-characters') }
+  }
   const [chapters, characters] = await Promise.all([
     supabase!.from('chapters').select('id', { count: 'exact', head: true }).eq('story_id', storyId).eq('user_id', userId),
     supabase!.from('characters').select('id', { count: 'exact', head: true }).eq('story_id', storyId).eq('user_id', userId),
