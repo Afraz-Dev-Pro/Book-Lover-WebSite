@@ -5,10 +5,11 @@ import { TiptapEditor } from './TiptapEditor'
 import { createChapter, deleteChapter, listChapters, renameChapter, reorderChapters, saveChapter } from '../../lib/writing'
 import { listStories } from '../../lib/supabase'
 import type { Chapter, Story } from '../../types/database'
+import { recordWordsToday } from '../../lib/extras'
 
-type Props={storyId:string|null;userId:string;focusMode:boolean;onFocusChange:(focused:boolean)=>void;onBackToLibrary:()=>void}
+type Props={storyId:string|null;userId:string;focusMode:boolean;dailyGoal:number;onFocusChange:(focused:boolean)=>void;onBackToLibrary:()=>void}
 
-export function WritingStudio({storyId,userId,focusMode,onFocusChange,onBackToLibrary}:Props){
+export function WritingStudio({storyId,userId,focusMode,dailyGoal,onFocusChange,onBackToLibrary}:Props){
   const [story,setStory]=useState<Story|null>(null)
   const [chapters,setChapters]=useState<Chapter[]>([])
   const [activeChapterId,setActiveChapterId]=useState<string|null>(null)
@@ -44,6 +45,7 @@ export function WritingStudio({storyId,userId,focusMode,onFocusChange,onBackToLi
     const current=chaptersRef.current.find(chapter=>chapter.id===chapterId)
     if(!current)return
     const updated=await saveChapter(current,json,text,words,userId)
+    recordWordsToday(userId,Math.max(0,words-current.word_count))
     const next=chaptersRef.current.map(chapter=>chapter.id===chapterId?updated:chapter)
     chaptersRef.current=next;setChapters(next)
   }
@@ -70,7 +72,7 @@ export function WritingStudio({storyId,userId,focusMode,onFocusChange,onBackToLi
   return <>
     <ChapterSidebar storyTitle={story.title} chapters={chapters} activeChapterId={activeChapterId} busy={busy} onAdd={()=>void addChapter()} onSelect={setActiveChapterId} onReorder={next=>void handleReorder(next)} onRename={(chapter,title)=>void handleRename(chapter,title)} onDelete={chapter=>void handleDelete(chapter)}/>
     <div className="spine" aria-hidden="true"/>
-    {activeChapter?<TiptapEditor key={activeChapter.id} chapter={activeChapter} chapters={chapters} storyTitle={story.title} userId={userId} focusMode={focusMode} onSave={handleSave} onFocus={()=>onFocusChange(!focusMode)}/>:<section className="page right-page studio-editor-page"><div className="studio-welcome"><span>✦</span><h2>Begin with a new chapter.</h2><p>Add a chapter from the list to open your writing sheet.</p></div></section>}
+    {activeChapter?<TiptapEditor key={activeChapter.id} chapter={activeChapter} chapters={chapters} storyTitle={story.title} storyId={story.id} userId={userId} dailyGoal={dailyGoal} focusMode={focusMode} onSave={handleSave} onFocus={()=>onFocusChange(!focusMode)}/>:<section className="page right-page studio-editor-page"><div className="studio-welcome"><span>✦</span><h2>Begin with a new chapter.</h2><p>Add a chapter from the list to open your writing sheet.</p></div></section>}
     {error&&<div className="studio-error" role="alert">{error}</div>}
   </>
 }

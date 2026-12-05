@@ -6,6 +6,7 @@ import type { Group, Mesh, PerspectiveCamera } from 'three'
 import { BufferAttribute, CanvasTexture, DoubleSide, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three'
 import gsap from 'gsap'
 import { BookOpen, Sparkles as StarIcon } from 'lucide-react'
+import { playPaperRustle } from '../../lib/sound'
 
 type Props = { opening: boolean; closing: boolean; onOpen: () => void; onOpenComplete: () => void; onCloseComplete: () => void }
 
@@ -54,7 +55,7 @@ function Model({opening,closing,onOpenComplete,onCloseComplete,hovered}:{opening
     tl.to(target,{x:cameraOpen.x,y:cameraOpen.y,z:cameraOpen.z,duration:.95,ease:'power3.inOut'},0)
       .to(cover.current?.rotation??{}, {y:-Math.PI,duration:.95,ease:'power3.inOut'},.08)
     tl.to(target,{progress:1,duration:1.15,ease:'sine.inOut'},.72)
-    pageRefs.current.forEach((mesh,index)=>{if(!mesh?.parent)return;const pivot=mesh.parent;tl.to(pivot.rotation,{y:-Math.PI,duration:.4,ease:'power2.inOut'},.72+index*.08)})
+    pageRefs.current.forEach((mesh,index)=>{if(!mesh?.parent)return;const pivot=mesh.parent;tl.to(pivot.rotation,{y:-Math.PI,duration:.4,ease:'power2.inOut'},.72+index*.08);tl.call(()=>playPaperRustle(.35),[],.72+index*.08)})
     if(opening)tl.play(); else if(closing){target.x=cameraOpen.x;target.y=cameraOpen.y;target.z=cameraOpen.z;target.progress=1;cam.position.set(target.x,target.y,target.z);cam.lookAt(0,0,0);if(cover.current)cover.current.rotation.y=-Math.PI;pageRefs.current.forEach(m=>{if(m?.parent)m.parent.rotation.y=-Math.PI});tl.progress(1,true).reverse()}
     return()=>{tl.kill()}
   },[camera,opening,closing,onOpenComplete,onCloseComplete])

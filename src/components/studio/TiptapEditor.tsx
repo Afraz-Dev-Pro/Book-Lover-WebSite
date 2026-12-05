@@ -12,16 +12,19 @@ import type { JSONContent } from '@tiptap/core'
 import type { Chapter, ChapterSnapshot } from '../../types/database'
 import { SnapshotDrawer } from './SnapshotDrawer'
 import { ExportMenu } from './ExportMenu'
+import { SplitScreenReference } from '../extras/SplitScreenReference'
+import { WordGoalBar } from '../extras/WordGoalBar'
 
 type SaveState='saved'|'typing'|'saving'|'error'
-type Props={chapter:Chapter;chapters:Chapter[];storyTitle:string;userId:string;focusMode:boolean;onSave:(chapterId:string,json:JSONContent,text:string,words:number)=>Promise<void>;onFocus:()=>void}
+type Props={chapter:Chapter;chapters:Chapter[];storyTitle:string;storyId:string;userId:string;dailyGoal:number;focusMode:boolean;onSave:(chapterId:string,json:JSONContent,text:string,words:number)=>Promise<void>;onFocus:()=>void}
 
 const textWords=(text:string)=>text.trim()?text.trim().split(/\s+/).filter(Boolean).length:0
 
-export function TiptapEditor({chapter,chapters,storyTitle,userId,focusMode,onSave,onFocus}:Props){
+export function TiptapEditor({chapter,chapters,storyTitle,storyId,userId,dailyGoal,focusMode,onSave,onFocus}:Props){
   const [saveState,setSaveState]=useState<SaveState>('saved')
   const [serif,setSerif]=useState(true)
   const [showSnapshots,setShowSnapshots]=useState(false)
+  const [showReference,setShowReference]=useState(false)
   const [savedContent,setSavedContent]=useState<JSONContent>(chapter.content_json)
   const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
   const onSaveRef=useRef(onSave);onSaveRef.current=onSave
@@ -56,7 +59,7 @@ export function TiptapEditor({chapter,chapters,storyTitle,userId,focusMode,onSav
   const indicator=saveState==='saving'?'Saving…':saveState==='typing'?'Editing…':saveState==='error'?'Save failed':'Saved ✦'
 
   return <section className={`page right-page studio-editor-page ${focusMode?'focus-editor-page':''}`}>
-    <div className="studio-editor-header"><div><div className="page-kicker">{storyTitle}</div><h2>{chapter.title}</h2></div><div className="studio-header-actions"><span className={`save-indicator save-${saveState}`}>{indicator}</span><button className="focus-toggle" onClick={onFocus} aria-label={focusMode?'Exit focus mode':'Expand writing sheet'}>{focusMode?<><Shrink size={14}/> Exit Focus</>:<><Expand size={14}/> Expand</>}</button></div></div>
+    <div className="studio-editor-header"><div><div className="page-kicker">{storyTitle}</div><h2>{chapter.title}</h2><WordGoalBar userId={userId} goal={dailyGoal}/></div><div className="studio-header-actions"><span className={`save-indicator save-${saveState}`}>{indicator}</span><button className="focus-toggle" onClick={()=>setShowReference(true)}>Reference Panel</button><button className="focus-toggle" onClick={onFocus} aria-label={focusMode?'Exit focus mode':'Expand writing sheet'}>{focusMode?<><Shrink size={14}/> Exit Focus</>:<><Expand size={14}/> Expand</>}</button></div></div>
     <div className="editor-toolbar" role="toolbar" aria-label="Text formatting">
       <ToolButton label="Bold" active={editor?.isActive('bold')??false} onClick={()=>editor?.chain().focus().toggleBold().run()}><Bold size={15}/></ToolButton>
       <ToolButton label="Italic" active={editor?.isActive('italic')??false} onClick={()=>editor?.chain().focus().toggleItalic().run()}><Italic size={15}/></ToolButton>
@@ -76,6 +79,7 @@ export function TiptapEditor({chapter,chapters,storyTitle,userId,focusMode,onSav
     <div className={`writing-sheet ${serif?'serif-font':'sans-font'}`}><EditorContent editor={editor}/></div>
     <div className="editor-footer"><span><BookOpen size={13}/> {wordCount.toLocaleString()} words</span><div><button className="editor-action" onClick={()=>setShowSnapshots(true)}><History size={14}/> Version History</button><ExportMenu chapter={chapter} chapters={exportChapters} storyTitle={storyTitle}/></div></div>
     {showSnapshots&&<SnapshotDrawer chapter={chapter} userId={userId} content={editor?.getJSON()??savedContent} wordCount={wordCount} onRestore={saveSnapshot} onClose={()=>setShowSnapshots(false)}/>}
+    {showReference&&<SplitScreenReference storyId={storyId} userId={userId} onClose={()=>setShowReference(false)}/>}
   </section>
 }
 
