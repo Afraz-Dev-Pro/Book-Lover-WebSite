@@ -4,6 +4,7 @@ import { DEMO_AUTH_KEY, DEMO_USER, getCurrentUser, signOut, supabase } from './l
 import type { SessionUser } from './types/database'
 import './App.css'
 import { playPaperRustle } from './lib/sound'
+import { CreatorAbout } from './components/layout/CreatorAbout'
 
 const BookScene=lazy(()=>import('./components/book3d/BookScene').then(module=>({default:module.BookScene})))
 const BookSpread=lazy(()=>import('./components/layout/BookSpread').then(module=>({default:module.BookSpread})))
@@ -38,6 +39,7 @@ export default function App() {
   const continueDemo=()=>{localStorage.setItem(DEMO_AUTH_KEY,'true');setUser(DEMO_USER);setShowAuth(false);beginOpening()}
   const logOut=async()=>{try{await signOut()}catch{ /* The local workspace still closes if the remote sign-out request fails. */ }finally{setUser(null);setShowAuth(false);setMode('closing')}}
   return <main className="app-shell" data-theme={localStorage.getItem('sv-theme') || 'starlight-purple'}>
+    <CreatorAbout/>
     {mode !== 'spread' && <div className={`scene-layer ${mode === 'closing' ? 'scene-returning' : ''}`}><Suspense fallback={<div className="scene-loading"/>}><BookScene opening={mode === 'opening'} closing={mode === 'closing'} onOpenComplete={finishOpening} onCloseComplete={finishClosing} onOpen={startBook}/></Suspense>{showAuth&&mode==='closed'&&<BookClaspAuthModal onAuthenticated={authenticated} onDemo={continueDemo} onClose={()=>setShowAuth(false)}/>}</div>}
     {mode === 'spread' && <div className="spread-layer"><Suspense fallback={<div className="scene-loading"/>}><BookSpread user={user} onClose={() => setMode('closing')} onLogout={()=>void logOut()} onOpenStudio={storyId=>localStorage.setItem('sv-active-story',storyId)}/></Suspense></div>}
   </main>
