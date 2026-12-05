@@ -102,6 +102,7 @@ function BoardCanvas({storyId,userId,onJumpToChapter}:{storyId:string;userId:str
 
   return <div className="constellation-board" ref={canvasRef}>
     <div className="constellation-topline"><div><span>STORY CONSTELLATION</span><strong>Drag the threads. Find the story.</strong></div><span className="constellation-map-mark">✧ &nbsp; ✦ &nbsp; ✧</span></div>
+    {!loading&&!error&&nodes.length===0&&<div className="constellation-empty-hint"><Sparkles size={20}/><strong>Your map is waiting for its first star.</strong><span>Add a plot node to begin connecting your story.</span></div>}
     {loading&&<div className="constellation-loading">Tracing your story map…</div>}
     {error&&<div className="constellation-error" role="alert">{error}</div>}
     <ReactFlow nodes={visibleNodes} edges={visibleEdges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connection=>void addEdge(connection)} onInit={instance=>{flowRef.current=instance}} onNodeDragStop={(_event,node)=>void persistPosition(node)} onNodeClick={(_event,node)=>{setSelectedNodeId(node.id);setSelectedEdgeId(null)}} onEdgeClick={(_event,edge)=>{setSelectedEdgeId(edge.id);setSelectedNodeId(null)}} onPaneClick={()=>{setSelectedNodeId(null);setSelectedEdgeId(null)}} fitView fitViewOptions={{padding:.22}} minZoom={.18} maxZoom={2} deleteKeyCode={null} nodesConnectable={!busy} nodesDraggable={!busy} proOptions={{hideAttribution:true}}>
