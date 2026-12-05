@@ -8,7 +8,7 @@ const statuses:StoryStatus[]=['Brainstorming','Drafting','Editing','Completed']
 const groups=['Main Drafts','Short Stories','Ideas']
 const covers=['linear-gradient(145deg,#65428d,#281a3d)','linear-gradient(145deg,#b7833c,#3d2c20)','linear-gradient(145deg,#247b78,#102a3d)','linear-gradient(145deg,#a34e6b,#3d1d39)']
 
-export function Library({userId,onOpenStudio}:{userId:string;onOpenStudio:(storyId:string)=>void}) {
+export function Library({userId,onOpenStudio,onSelectStory}:{userId:string;onOpenStudio:(storyId:string)=>void;onSelectStory:(storyId:string|null)=>void}) {
   const [stories,setStories]=useState<Story[]>([])
   const [selectedId,setSelectedId]=useState<string|null>(null)
   const [draft,setDraft]=useState<StoryDraft|null>(null)
@@ -26,7 +26,7 @@ export function Library({userId,onOpenStudio}:{userId:string;onOpenStudio:(story
   useEffect(()=>{
     let active=true
     setLoading(true);setError('')
-    void listStories(userId).then(rows=>{if(active){setStories(rows);setSelectedId(current=>current&&rows.some(story=>story.id===current)?current:rows[0]?.id??null)}}).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:'Could not load your library.')}).finally(()=>{if(active)setLoading(false)})
+    void listStories(userId).then(rows=>{if(active){setStories(rows);const preferred=localStorage.getItem('sv-active-story');const chosen=rows.find(story=>story.id===preferred)??rows[0]??null;setSelectedId(chosen?.id??null);onSelectStory(chosen?.id??null)}}).catch(reason=>{if(active)setError(reason instanceof Error?reason.message:'Could not load your library.')}).finally(()=>{if(active)setLoading(false)})
     return()=>{active=false}
   },[userId])
 
@@ -46,7 +46,7 @@ export function Library({userId,onOpenStudio}:{userId:string;onOpenStudio:(story
   const updateDraft=<K extends keyof StoryDraft>(key:K,value:StoryDraft[K])=>{setDraft(current=>current?{...current,[key]:value}:current);setSaved(false)}
   const createFolder=async()=>{
     setBusy(true);setError('')
-    try{const story=await createStory(userId);setStories(current=>[story,...current]);setSelectedId(story.id);setGroupFilter('All folders');setStatusFilter('All')}
+    try{const story=await createStory(userId);setStories(current=>[story,...current]);setSelectedId(story.id);onSelectStory(story.id);setGroupFilter('All folders');setStatusFilter('All')}
     catch(reason){setError(reason instanceof Error?reason.message:'Could not create a story folder.')}
     finally{setBusy(false)}
   }
@@ -60,7 +60,7 @@ export function Library({userId,onOpenStudio}:{userId:string;onOpenStudio:(story
   const removeStory=async()=>{
     if(!selected||!window.confirm(`Delete “${selected.title}” and its story data? This cannot be undone.`))return
     setBusy(true);setError('')
-    try{await deleteStory(selected.id,userId);const remaining=stories.filter(story=>story.id!==selected.id);setStories(remaining);setSelectedId(remaining[0]?.id??null)}
+    try{await deleteStory(selected.id,userId);const remaining=stories.filter(story=>story.id!==selected.id);setStories(remaining);setSelectedId(remaining[0]?.id??null);onSelectStory(remaining[0]?.id??null)}
     catch(reason){setError(reason instanceof Error?reason.message:'Could not delete the story folder.')}
     finally{setBusy(false)}
   }
@@ -82,7 +82,7 @@ export function Library({userId,onOpenStudio}:{userId:string;onOpenStudio:(story
       <div className="status-filters" aria-label="Filter stories by status"><button className={statusFilter==='All'?'active':''} onClick={()=>setStatusFilter('All')}>All</button>{statuses.map(status=><button key={status} className={statusFilter===status?'active':''} onClick={()=>setStatusFilter(status)}>{status}</button>)}</div>
       <label className="group-filter"><FolderOpen size={14}/><select value={groupFilter} onChange={event=>setGroupFilter(event.target.value)} aria-label="Filter by story folder">{['All folders',...groups].map(group=><option key={group}>{group}</option>)}</select></label>
       {error&&<p className="library-error" role="alert">{error}</p>}
-      <div className="story-grid" aria-live="polite">{loading?<p className="library-empty-note">Gathering your books…</p>:filtered.length===0?<p className="library-empty-note">{stories.length?'No stories match these filters.':'Your shelves are ready for their first story.'}</p>:filtered.map((story,index)=><button key={story.id} className={`story-book ${story.id===selectedId?'selected':''}`} style={{'--book-cover':story.cover_gradient||covers[index%covers.length]} as CSSProperties} onClick={()=>setSelectedId(story.id)} aria-pressed={story.id===selectedId}>
+      <div className="story-grid" aria-live="polite">{loading?<p className="library-empty-note">Gathering your books…</p>:filtered.length===0?<p className="library-empty-note">{stories.length?'No stories match these filters.':'Your shelves are ready for their first story.'}</p>:filtered.map((story,index)=><button key={story.id} className={`story-book ${story.id===selectedId?'selected':''}`} style={{'--book-cover':story.cover_gradient||covers[index%covers.length]} as CSSProperties} onClick={()=>{setSelectedId(story.id);onSelectStory(story.id)}} aria-pressed={story.id===selectedId}>
         {story.cover_url&&<img className="story-book-photo" src={story.id===selectedId&&coverPreview?coverPreview:story.cover_url.startsWith('data:')?story.cover_url:undefined} alt=""/>}<span className="book-ornament">✦</span><strong>{story.title||'Untitled Story'}</strong><small>{story.genre||story.folder_group}</small><span className="book-spine-line"/>
       </button>)}</div>
       <button className="new-folder-button" onClick={()=>void createFolder()} disabled={busy}><BookPlus size={16}/> New Story Folder</button>

@@ -64,6 +64,15 @@ create table if not exists public.characters (
   foreign key (story_id, user_id) references public.stories(id, user_id) on delete cascade
 );
 
+-- Add the structured character-build fields when upgrading from an earlier schema.
+alter table public.characters add column if not exists height text not null default '';
+alter table public.characters add column if not exists hair text not null default '';
+alter table public.characters add column if not exists eyes text not null default '';
+alter table public.characters add column if not exists scars text not null default '';
+alter table public.characters add column if not exists signature_style text not null default '';
+alter table public.characters add column if not exists traits text[] not null default '{}';
+alter table public.characters add column if not exists fears text not null default '';
+
 create table if not exists public.character_relationships (
   id uuid primary key default gen_random_uuid(),
   story_id uuid not null,

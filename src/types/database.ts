@@ -55,3 +55,38 @@ export interface ChapterSnapshot {
   word_count: number
   created_at: string
 }
+
+export type CharacterRole = 'Protagonist' | 'Antagonist' | 'Supporting' | 'Side'
+
+export interface Character {
+  id: string
+  story_id: string
+  user_id: string
+  name: string
+  age: string
+  role: CharacterRole
+  height: string
+  hair: string
+  eyes: string
+  scars: string
+  signature_style: string
+  appearance: string
+  personality: string
+  traits: string[]
+  motivation: string
+  flaw: string
+  fears: string
+  arc: string
+  avatar_url: string | null
+  vision_board_urls: string[]
+  created_at: string
+}
+
+export interface CharacterRelationship {
+  id: string
+  story_id: string
+  user_id: string
+  source_character_id: string
+  target_character_id: string
+  relationship_label: string
+}
