@@ -34,7 +34,7 @@ function CurvedPage({index, pageRefs}:{index:number;pageRefs:(Mesh|null)[]}) {
   const geometry=useMemo(()=>new PlaneGeometry(2.22,3.02,32,32),[])
   const material=useMemo(()=>new MeshStandardMaterial({color:index%2?'#f1e9d9':'#fffaf0',roughness:.88,side:DoubleSide}),[index])
   useEffect(()=>{const a=geometry.attributes.position as BufferAttribute;for(let i=0;i<a.count;i++){const x=a.getX(i);a.setZ(i,Math.sin((x/2.22+.5)*Math.PI)*.035)}a.needsUpdate=true;geometry.computeVertexNormals()},[geometry])
-  return <mesh ref={m=>{pageRefs[index]=m}} geometry={geometry} material={material} position={[1.1,0,.17+index*.004]} castShadow receiveShadow />
+  return <mesh ref={m=>{pageRefs[index]=m}} geometry={geometry} material={material} position={[1.1,0,.005+index*.001]} castShadow receiveShadow />
 }
 
 function Model({opening,closing,onOpenComplete,onCloseComplete,hovered}:{opening:boolean;closing:boolean;onOpenComplete:()=>void;onCloseComplete:()=>void;hovered:boolean}) {
@@ -66,7 +66,7 @@ function Model({opening,closing,onOpenComplete,onCloseComplete,hovered}:{opening
     <mesh position={[0,0,-.034]}><boxGeometry args={[2.3,2.99,.018]}/><meshStandardMaterial color="#fcf6e9" roughness={.96}/></mesh>
     <mesh position={[-1.2,0,-.045]} castShadow><cylinderGeometry args={[.13,.13,3.22,28,1,false,0,Math.PI]}/><meshStandardMaterial color="#432a5e" roughness={.33} metalness={.22}/></mesh>
     <group>
-      {Array.from({length:7},(_,i)=><group key={i} position={[-1.19,0,.04+i*.006]}><CurvedPage index={i} pageRefs={pageRefs.current}/></group>)}
+      {Array.from({length:7},(_,i)=><group key={i} position={[-1.19,0,.01+i*.001]}><CurvedPage index={i} pageRefs={pageRefs.current}/></group>)}
     </group>
     <group ref={cover} position={[-1.19,0,.13]}>
       <mesh position={[1.19,0,0]} castShadow><boxGeometry args={[2.38,3.2,.13]}/><primitive object={coverMat}/></mesh>
