@@ -6,4 +6,4 @@
 - [x] Phase 4 — Searchable character roster, autosaving structured profiles, vision board images, and relationship links (production build passed).
 - [x] Phase 5 — Full-spread Constellation Board with persisted plot nodes, thread connections, chapter links, and theme-aware controls (production build passed).
 - [x] Phase 6 — Reference panel, autosaving scratchpad, daily writing goal, procedural audio, mobile single-page layout, and deployment setup (production build passed).
-- [ ] Phase 7 — CI, keep-alive, and deployment setup.
+- [x] Phase 7 — GitHub Actions CI and Supabase keep-alive workflows, plus GitHub/Supabase/Vercel deployment guide (verification passed).
