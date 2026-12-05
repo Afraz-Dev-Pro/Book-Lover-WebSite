@@ -90,3 +90,27 @@ export interface CharacterRelationship {
   target_character_id: string
   relationship_label: string
 }
+
+export type PlotThread = 'main' | 'romance' | 'mystery' | 'character'
+
+export interface PlotPoint {
+  id: string
+  story_id: string
+  user_id: string
+  title: string
+  description: string
+  thread_color: PlotThread
+  linked_chapter_id: string | null
+  pos_x: number
+  pos_y: number
+}
+
+export interface PlotConnection {
+  id: string
+  story_id: string
+  user_id: string
+  source_node_id: string
+  target_node_id: string
+  label: string
+  thread_color: PlotThread
+}
